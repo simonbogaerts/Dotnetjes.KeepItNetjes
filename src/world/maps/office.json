@@ -1,0 +1,47 @@
+{
+  "id": "office",
+  "name": "NexiosIT Office",
+  "image": "map-office",
+  "dark": true,
+  "cols": 36,
+  "rows": 24,
+  "grid": [
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "WXXXXXBXBBXXBBBBXXXBBBXXXXXXWXXSXXXW",
+    "WBBBBBBBBBBBBBBBBBBBBBBBBBBBWBBPBBBW",
+    "WBBBBBBBPPPPPPPBBBBBBBBBBBBBWBBPBBBW",
+    "WBXXBXXBPBBBBBPBBBBBBBBBBBBBWBBPBXXW",
+    "WBXXBXXBPBXXBBPBBBBPPPPPPBBBWXBPBBBW",
+    "WBBBBBBBPBXXBBPBXBBPBXXBPXXBWBBPBXXW",
+    "WBBBBBBBPBBBBBPBBBBPBXXBPXXBWBBPBBBW",
+    "WBXXBXXBPBXXBBPPPPPPBBBBPBBBWWWPWWWW",
+    "WBXXBXXBPBBBBBBBXXBBBXXBPBBXBBBPBBBW",
+    "WBBBBBBBPBBBXBBBXXBBBBBBPPPPPPPPBBBW",
+    "WBXXBBBBPBBBBBBBBBBBBBBBBXBBBBBBBBBW",
+    "WBXXBBXBPPPPPPPPPPPPPBBBBBWWWWWWWWWW",
+    "WBBBBBBBBBXBBBBBBBBBPBXXBBWBBBBBBBXW",
+    "WBBBBBBXBBBBBBBBBXXBPBXXBXWBBBBBBBBW",
+    "WXXXBBBBBPPPPPBBBXXBPBBBBBWBBXXXXBBW",
+    "WXBBBBBBBPBBBPBXBBBBPBBBBBWBBXXXXBBW",
+    "DEPPPBXXBPBBBPBBBBBBPBXXBBWBBBBBBBBW",
+    "WBBBPBXXBPBBBPPPPPPPPBBBBBWBBBBBBBBW",
+    "WXBBPBBBBPBXXBBBBBBBBBXXBBWBXBBBBBBW",
+    "WXBBPBBXBPBXXBBXXBXXBBXXBBWBBBBBBBBW",
+    "WXBBPPPPPPBBBBBXXBBBBBBBBBWBBBBBBXBW",
+    "WXXXBBBBBBXXBBBBBBBXBBBBBXWBBBBBBBBW",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "routes": [
+    [[31,1],[31,10],[24,10],[24,5],[19,5],[19,8],[14,8],[14,3],[8,3],[8,12],[20,12],[20,18],[13,18],[13,15],[9,15],[9,21],[4,21],[4,17],[1,17]]
+  ],
+  "lights": [
+    { "x": 688, "y": 112, "flicker": true, "image": "fx-office-light" },
+    { "x": 368, "y": 464, "flicker": true, "image": "fx-office-light" },
+    { "x": 208, "y": 496, "flicker": true, "image": "fx-office-light" },
+    { "x": 368, "y": 144, "flicker": true, "image": "fx-office-light" },
+    { "x": 464, "y": 688, "flicker": true, "image": "fx-office-light" },
+    { "x": 1008, "y": 144, "flicker": true, "image": "fx-office-light" },
+    { "x": 816, "y": 272, "flicker": true, "image": "fx-office-light" },
+    { "x": 240, "y": 720, "flicker": true, "image": "fx-office-light" }
+  ]
+}

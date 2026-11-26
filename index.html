@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KeepItNetjes — by the DotNetjes</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #1b1b1b; overflow: hidden; }
+      /* Phaser's Scale Manager fits and centres the canvas inside #game. */
+      #game { width: 100vw; height: 100vh; }
+      canvas { image-rendering: pixelated; }
+      #fullscreen {
+        position: fixed; top: 6px; right: 6px; z-index: 10;
+        width: 32px; height: 32px; padding: 0;
+        font-size: 20px; line-height: 30px; color: #ffd700;
+        background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 215, 0, 0.5); border-radius: 4px;
+        cursor: pointer; opacity: 0.6;
+      }
+      #fullscreen:hover { opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <!-- The button lives inside #game, which is also the fullscreen element, so it stays clickable there. -->
+    <div id="game">
+      <button id="fullscreen" type="button" tabindex="-1" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

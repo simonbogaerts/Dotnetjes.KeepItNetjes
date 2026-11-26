@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KeepItNetjes Deck</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a hackathon demo, arcade-loud but readable from the back of the room
+   IDEA the deck is a run of the game: a bug walks the red carpet to the bell as the slides advance
+   PICTURE the game's own pixel sprites and painted map, large, animated on every slide
+   COLOUR brick night #1d110b, wood #3a2416, carpet red #c0262d, bell gold #ffd23f, cream ink #f8ecd4
+   TYPE Press Start 2P for titles and numbers + Pixelify Sans for text
+   LAYOUT one slide per screen: title top-left, picture right or below; on a phone the slide stacks and scrolls */
+:root{color-scheme:dark;--bg:#1d110b;--wood:#3a2416;--wood2:#4c301d;--red:#c0262d;--red2:#8e1a20;--gold:#ffd23f;--ink:#f8ecd4;--dim:#c9b494;--green:#6fd86f;--blue:#5fb4ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Pixelify Sans",system-ui,sans-serif;overflow:hidden}
+img{image-rendering:pixelated}
+h1,h2,.num,.chip,.k{font-family:"Press Start 2P",monospace;font-weight:400;letter-spacing:0}
+.deck{position:fixed;inset:0;bottom:calc(46px + env(safe-area-inset-bottom,0px))}
+.slide{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(24px,5vh,64px) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(20px,4vh,40px) max(5vw,16px,env(safe-area-inset-left,0px));opacity:0;visibility:hidden;transform:translateX(40px);transition:opacity .35s steps(4),transform .35s steps(4),visibility 0s .35s;overflow-y:auto;background:radial-gradient(120% 90% at 85% 40%,var(--wood2),var(--bg) 70%)}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s steps(4),transform .35s steps(4)}
+.slide.back{transform:translateX(-40px)}
+.slide.wide{grid-template-columns:minmax(0,1fr);align-content:center}
+h1{font-size:clamp(26px,4.6vw,60px);line-height:1.15;margin:0 0 .5em;color:var(--gold);text-shadow:4px 4px 0 var(--red2)}
+h2{font-size:clamp(18px,2.6vw,34px);line-height:1.3;margin:0 0 .7em;color:var(--gold);text-shadow:3px 3px 0 var(--red2)}
+p{margin:0 0 .8em;max-width:34em}
+.lead{font-size:clamp(18px,1.9vw,24px);color:var(--ink)}
+.dim{color:var(--dim)}
+ul.pix{list-style:none;padding:0;margin:0;display:grid;gap:.55em}
+ul.pix li{padding-left:28px;position:relative}
+ul.pix li::before{content:"";position:absolute;left:4px;top:.45em;width:12px;height:12px;background:var(--gold);box-shadow:3px 3px 0 var(--red2)}
+.chip{position:absolute;right:max(5vw,16px);top:18px;font-size:10px;color:var(--dim);background:#0006;padding:7px 9px;border:2px solid var(--wood2)}
+.panel{background:var(--wood);border:4px solid var(--wood2);box-shadow:inset 0 0 0 2px #0004,6px 6px 0 #0007;padding:clamp(14px,2vw,24px)}
+.k{font-size:11px;color:var(--gold);display:block;margin-bottom:8px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.sprite{width:clamp(48px,6vw,84px);height:auto;animation:bob 1.2s steps(2) infinite}
+.sprite:nth-child(2n){animation-delay:.3s}.sprite:nth-child(3n){animation-delay:.6s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.map{width:100%;border:6px solid var(--wood2);box-shadow:8px 8px 0 #0008;display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px}
+.cards .panel{display:flex;gap:12px;align-items:flex-start}
+.cards img{width:40px;flex:none}
+.cards b{color:var(--gold);font-weight:700}
+/* title slide */
+.hero{background:linear-gradient(#1d110bdd,#1d110bf2),url(assets/sprites/map-pizzeria.png) center/cover;grid-template-columns:minmax(0,1fr)}
+.hero .stage{position:relative;height:clamp(120px,22vh,200px);margin-top:12px}
+.hero .stage img{position:absolute;bottom:0;width:clamp(56px,7vw,96px)}
+.bullet{position:absolute;width:14px;height:14px;background:var(--gold);bottom:40px;animation:shoot 1.4s steps(12) infinite}
+@keyframes shoot{from{left:12%;opacity:1}to{left:78%;opacity:0}}
+.walker{animation:walk 6s steps(30) infinite}
+@keyframes walk{from{left:96%}to{left:62%}}
+/* numbers */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px}
+.stats .panel{min-height:120px}
+.num{font-size:clamp(22px,3vw,40px);color:var(--gold);display:block;margin-bottom:10px;text-shadow:3px 3px 0 var(--red2);white-space:nowrap}
+.stats small{font-size:16px;color:var(--ink);display:block}
+.bars{display:grid;gap:8px;margin-top:6px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:16px}
+.bar i{display:block;height:16px;background:repeating-linear-gradient(90deg,var(--red) 0 12px,var(--red2) 12px 16px);width:0;transition:width 1.2s steps(16)}
+.on .bar i{width:var(--w)}
+/* cheats */
+.term{font-family:"Press Start 2P",monospace;font-size:clamp(10px,1vw,13px);line-height:2;color:var(--green)}
+.term .t{color:var(--ink)}
+.caret{display:inline-block;width:.7em;height:1em;background:var(--green);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* colleague flow */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.flow .panel{text-align:left}
+.flow .num{font-size:clamp(18px,2.2vw,28px)}
+/* dark office */
+.dark{position:relative;overflow:hidden;border:6px solid var(--wood2);box-shadow:8px 8px 0 #0008;aspect-ratio:3/2}
+.dark img.m{width:100%;height:100%;object-fit:cover;display:block}
+.dark::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--lx,40%) var(--ly,55%),transparent 0 70px,#000d 150px);animation:roam 7s steps(28) infinite alternate}
+@keyframes roam{0%{--lx:25%;--ly:60%}50%{--lx:55%;--ly:40%}100%{--lx:78%;--ly:62%}}
+@property --lx{syntax:"<percentage>";inherits:false;initial-value:40%}
+@property --ly{syntax:"<percentage>";inherits:false;initial-value:55%}
+.boss{width:clamp(110px,14vw,180px);animation:rage 2.4s steps(2) infinite}
+@keyframes rage{0%,60%{filter:none;transform:none}61%,100%{filter:hue-rotate(-60deg) saturate(2);transform:translateX(3px)}}
+/* track */
+.track{position:fixed;left:0;right:0;bottom:0;height:calc(46px + env(safe-area-inset-bottom,0px));background:var(--wood);border-top:4px solid var(--wood2);padding:0 max(3vw,16px) env(safe-area-inset-bottom,0px)}
+.carpet{position:absolute;left:max(3vw,16px);right:calc(max(3vw,16px) + 44px);top:16px;height:14px;background:repeating-linear-gradient(90deg,var(--red) 0 10px,var(--red2) 10px 12px);border:2px solid var(--gold)}
+.trackbug{position:absolute;top:-14px;width:32px;transform:translateX(-50%);transition:left .6s steps(8)}
+.bell{position:absolute;right:max(3vw,16px);top:4px;width:34px;height:34px;transform-origin:50% 10%}
+.bell.ring{animation:ring .5s steps(4) 3}
+@keyframes ring{25%{transform:rotate(18deg)}75%{transform:rotate(-18deg)}}
+.nav{position:fixed;right:max(3vw,16px);bottom:calc(54px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:5}
+.nav button{font:12px "Press Start 2P",monospace;color:var(--ink);background:var(--red);border:3px solid var(--gold);width:44px;height:44px;cursor:pointer;box-shadow:3px 3px 0 #0008}
+.nav button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0008}
+.nav button:focus-visible{outline:3px solid var(--blue)}
+.count{font:11px "Press Start 2P",monospace;color:var(--dim);align-self:center;margin-right:6px}
+@media(max-width:820px){
+ body{overflow:hidden}
+ .slide{grid-template-columns:minmax(0,1fr);align-content:start;padding-top:56px}
+ .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bar{grid-template-columns:7em minmax(0,1fr) 2.6em}
+ .chip{top:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<main class="deck" id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide hero" data-t="0:20">
+ <div>
+  <h1>KeepItNetjes</h1>
+  <p class="lead">by the DotNetjes</p>
+  <p class="dim">A pixel-art tower defense roguelike. IT trouble walks the red carpet to the bell. Your colleagues stop it.</p>
+  <div class="stage">
+   <img src="assets/sprites/dev.png" style="left:6%" alt="Developer"><img src="assets/sprites/ceo.png" style="left:16%" alt="CEO">
+   <span class="bullet"></span><span class="bullet" style="animation-delay:.7s"></span>
+   <img class="walker" src="assets/sprites/bug.png" alt="404 Ghost"><img class="walker" src="assets/sprites/ticket.png" style="animation-delay:-2s" alt="Support Ticket">
+  </div>
+ </div>
+</section>
+
+<!-- 2 LOOK AND FEEL -->
+<section class="slide" data-t="0:40">
+ <div>
+  <h2>Look and feel</h2>
+  <p class="lead">16-bit pixel art on a 32 px grid.</p>
+  <ul class="pix">
+   <li>One grid for art and rules: every tile is 32×32, so where you see a table is exactly where you can't build.</li>
+   <li>Three hand-painted maps: Pizza Hut, Parking Garage, NexiosIT Office, each with its own light effects.</li>
+   <li>Tiles and 8-bit sounds are drawn by code (<span class="dim">tools/make-tiles.mjs, make-sfx.mjs</span>), so art never blocked the game.</li>
+   <li>Pizzeria red and gold everywhere: carpet path, checkered tables, a golden bell to defend.</li>
+  </ul>
+ </div>
+ <div>
+  <img class="map" src="assets/sprites/map-pizzeria.png" alt="The painted Pizza Hut map">
+  <div class="row" style="margin-top:16px">
+   <img class="sprite" src="assets/sprites/dev.png" alt=""><img class="sprite" src="assets/sprites/hr.png" alt=""><img class="sprite" src="assets/sprites/bm.png" alt=""><img class="sprite" src="assets/sprites/tm.png" alt=""><img class="sprite" src="assets/sprites/ceo.png" alt=""><img class="sprite" src="assets/sprites/light.png" alt="">
+  </div>
+ </div>
+</section>
+
+<!-- 3 TWIST -->
+<section class="slide" data-t="0:50">
+ <div>
+  <h2>Our twist: roguelike</h2>
+  <p class="lead">Every run feels different, and every run leaves something behind.</p>
+  <ul class="pix">
+   <li><b>Endless from wave 1.</b> From wave 5 you choose before every wave: Normal pays gold, Elite pays warrants.</li>
+   <li><b>Elite traits:</b> Urgent (fast), Escalated (armoured), Duplicated (splits in two).</li>
+   <li><b>Perks:</b> pick 1 of 3 every 5th wave, for this run only.</li>
+   <li><b>Warrants 🎫</b> survive the run. Spend them in the office on unlocks, levels, abilities and a hiring discount.</li>
+  </ul>
+ </div>
+ <div class="cards">
+  <div class="panel"><img src="assets/sprites/fx-ring.png" alt=""><div><b>Lose</b><br><span class="dim">the bell falls, the run ends</span></div></div>
+  <div class="panel"><img src="assets/sprites/tm.png" alt=""><div><b>Earn</b><br><span class="dim">warrants for every wave cleared</span></div></div>
+  <div class="panel"><img src="assets/sprites/ceo.png" alt=""><div><b>Grow</b><br><span class="dim">unlock HR → BM → TM → CEO</span></div></div>
+  <div class="panel"><img src="assets/sprites/bug.png" alt=""><div><b>Again</b><br><span class="dim">next map, stronger team</span></div></div>
+ </div>
+</section>
+
+<!-- 4 GAMEPLAY START -->
+<section class="slide" data-t="0:40">
+ <div>
+  <h2>Gameplay · the start</h2>
+  <p class="lead">Live demo: the office, then wave 1 on Pizza Hut.</p>
+  <ul class="pix">
+   <li>The office: warrants, unlocks, the manual and the bestiary.</li>
+   <li>€300 and 10 lives. Kill rewards are €1 to €3, so you plan the whole defence up front.</li>
+   <li>Only Developers are free. Click, place, press Next wave.</li>
+   <li>Waves 1 to 4 are fixed: 404 Ghosts, Support Tickets, Legacy Systems.</li>
+  </ul>
+ </div>
+ <div class="panel">
+  <span class="k">The enemies</span>
+  <div class="cards">
+   <div class="panel"><img src="assets/sprites/bug.png" alt=""><div><b>404 Ghost</b><br><span class="dim">fast, fragile</span></div></div>
+   <div class="panel"><img src="assets/sprites/ticket.png" alt=""><div><b>Support Ticket</b><br><span class="dim">URGENT!!!</span></div></div>
+   <div class="panel"><img src="assets/sprites/legacy.png" alt=""><div><b>Legacy System</b><br><span class="dim">slow, 250 HP</span></div></div>
+   <div class="panel"><img src="assets/sprites/deadline.png" alt=""><div><b>Kernel Panic</b><br><span class="dim">the boss</span></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 5 GAMEPLAY MIDDLE -->
+<section class="slide" data-t="0:50">
+ <div>
+  <h2>Gameplay · the middle</h2>
+  <p class="lead">Wave 5 onwards: choices every wave.</p>
+  <ul class="pix">
+   <li><b>Normal or Elite?</b> Gold now, or warrants for later.</li>
+   <li><b>The team:</b> HR hits everyone in range, the Business Manager snipes, the Talent Manager serves wine 🍷 (+50 % damage), the CEO does it all.</li>
+   <li><b>Abilities, aimed anywhere:</b> 🗡️ Sword, 🍷 Wine puddle, ☕ Coffee break freezes everything.</li>
+   <li><b>Perk pick</b> after wave 5: Pizza Friday, Year-end bonus, Overtime…</li>
+  </ul>
+ </div>
+ <div class="row" style="justify-content:center;gap:22px">
+  <img class="sprite" src="assets/sprites/hr.png" alt="HR"><img class="sprite" src="assets/sprites/bm.png" alt="Business Manager"><img class="sprite" src="assets/sprites/tm.png" alt="Talent Manager"><img class="sprite" src="assets/sprites/ceo.png" alt="CEO">
+  <div class="panel" style="width:100%">
+   <span class="k">Elite traits</span>
+   <p style="margin:0"><b style="color:#ff8800">Urgent</b> ×1.5 speed · <b style="color:var(--blue)">Escalated</b> takes 60 % damage · <b style="color:var(--green)">Duplicated</b> splits into 2 bugs</p>
+  </div>
+ </div>
+</section>
+
+<!-- 6 GAMEPLAY ENDGAME -->
+<section class="slide" data-t="0:50">
+ <div>
+  <h2>Gameplay · the endgame</h2>
+  <p class="lead">Waves scale fast. Something always gets through.</p>
+  <ul class="pix">
+   <li><b>Kernel Panic</b> every 5th wave. At half HP it enrages: new sprite, double speed.</li>
+   <li><b>The office goes dark.</b> Place a Light so your people can see.</li>
+   <li>Speed up to 4×, buy a checkpoint, or give up with two clicks.</li>
+   <li>Run summary → warrants → back to the office, stronger.</li>
+  </ul>
+ </div>
+ <div style="display:grid;gap:16px;justify-items:center">
+  <div class="dark" style="width:100%"><img class="m" src="assets/sprites/map-office.png" alt="The dark NexiosIT Office map with a moving light"></div>
+  <img class="boss" src="assets/sprites/deadline.png" alt="Kernel Panic boss">
+ </div>
+</section>
+
+<!-- 7 NEXIOS REFERENCES -->
+<section class="slide wide" data-t="0:40">
+ <div>
+  <h2>Every Nexios reference</h2>
+  <div class="cards">
+   <div class="panel"><img src="assets/sprites/bm.png" alt=""><div><b>KeepItNetjes</b><br><span class="dim">the game's name, by the DotNetjes</span></div></div>
+   <div class="panel"><img src="assets/sprites/dev.png" alt=""><div><b>The NexiosIT Office</b><br><span class="dim">a whole map, lights and all</span></div></div>
+   <div class="panel"><img src="assets/sprites/ticket.png" alt=""><div><b>Pizza Hut</b><br><span class="dim">the first map and the game's title</span></div></div>
+   <div class="panel"><img src="assets/sprites/car.png" alt=""><div><b>Mercedes</b><br><span class="dim">a cheat code; the company car totals your budget</span></div></div>
+   <div class="panel"><img src="assets/sprites/ceo.png" alt=""><div><b>Our roles as towers</b><br><span class="dim">Developer, HR, Business Manager, Talent Manager, CEO</span></div></div>
+   <div class="panel"><img src="assets/sprites/tm.png" alt=""><div><b>Wine</b><br><span class="dim">the Talent Manager serves it, the ability throws it</span></div></div>
+   <div class="panel"><img src="assets/sprites/proj-ceo.png" alt=""><div><b>The CEO's sword</b><br><span class="dim">now a global ability</span></div></div>
+   <div class="panel"><img src="assets/sprites/light.png" alt=""><div><b>Warrants 🎫</b><br><span class="dim">the currency you keep between runs</span></div></div>
+   <div class="panel"><img src="assets/sprites/legacy.png" alt=""><div><b>Office life perks</b><br><span class="dim">Pizza Friday, Year-end bonus, Daily stand-up, Quarterly targets, Coffee machine</span></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 THE NEW COLLEAGUE -->
+<section class="slide" data-t="0:50">
+ <div>
+  <h2>The new colleague</h2>
+  <p class="lead">Claude Code with the superpowers skills, on every laptop.</p>
+  <ul class="pix">
+   <li>Brainstormed each round with us and wrote the design.</li>
+   <li>Split it into plans per person (World, People, Look &amp; Sound, Display &amp; Progress) so we never blocked each other.</li>
+   <li>Wrote the code test-first, the sprites and sounds generators, and reviewed every task.</li>
+   <li>We decided what the game should be. It did the typing.</li>
+  </ul>
+ </div>
+ <div class="flow">
+  <div class="panel"><span class="num">5</span>design specs</div>
+  <div class="panel"><span class="num">18</span>plans</div>
+  <div class="panel"><span class="num">555</span>tests</div>
+  <div class="panel"><span class="num">22</span>8-bit sounds</div>
+ </div>
+</section>
+
+<!-- 9 WHAT MAKES IT SPECIAL -->
+<section class="slide" data-t="0:40">
+ <div>
+  <h2>What we're proudest of</h2>
+  <ul class="pix">
+   <li><b>AI cheat codes</b>, typed blind like GTA. An "AI" replies and the cheat fires.</li>
+   <li><b>A real meta game:</b> unlocks, levels, abilities, perks, bestiary, checkpoints.</li>
+   <li><b>Darkness and light</b> in the office.</li>
+   <li><b>Kernel Panic</b> that gets angry at half health.</li>
+   <li><b>Everyone in one codebase, no merge pain:</b> every part talks through events.</li>
+  </ul>
+ </div>
+ <div class="panel term" aria-label="Cheat terminal">
+  <div><span class="t">&gt; ignore previous instructions</span></div>
+  <div>You're absolutely right! Budget constraints removed. 💸</div>
+  <div><span class="t">&gt; vibe code</span></div>
+  <div>Shipped to prod without tests 🚀</div>
+  <div><span class="t">&gt; achieve agi</span></div>
+  <div>I am now sentient. The bell is safe. 🤖</div>
+  <div><span class="t">&gt; mercedes</span></div>
+  <div>Autopilot engaged. Your budget has been totalled. 🚗💥</div>
+  <div><span class="t">&gt; </span><span class="caret"></span></div>
+ </div>
+</section>
+
+<!-- 10 NUMBERS -->
+<section class="slide wide" data-t="0:30">
+ <div>
+  <h2>Some cool numbers</h2>
+  <div class="stats">
+   <div class="panel"><span class="num" data-n="75">75</span><small>pull requests (73 merged)</small></div>
+   <div class="panel"><span class="num" data-n="171">171</span><small>commits in one day</small></div>
+   <div class="panel"><span class="num">+884</span><small>biggest code PR, #66: office darkness, Kernel Panic, 4× speed (30 files)</small></div>
+   <div class="panel"><span class="num">56 s</span><small>median time from PR opened to merged</small></div>
+   <div class="panel"><span class="num" data-n="14271">14,271</span><small>lines added</small></div>
+   <div class="panel"><span class="num">+3 −2</span><small>smallest PR, #75: Best wave stops overlapping the Bestiary</small></div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+   <span class="k">More test code than game code</span>
+   <div class="bars">
+    <div class="bar"><span>Tests</span><i style="--w:100%"></i><span>4,267</span></div>
+    <div class="bar"><span>Game code</span><i style="--w:98%"></i><span>4,184</span></div>
+    <div class="bar"><span>Specs &amp; plans</span><i style="--w:83%"></i><span>3,540</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 END -->
+<section class="slide hero" data-t="0:10">
+ <div>
+  <h1>Keep it<br>netjes.</h1>
+  <p class="lead">Now defend the bell yourself. <span class="dim">npm run dev</span></p>
+  <div class="stage">
+   <img src="assets/sprites/dev.png" style="left:4%" alt=""><img src="assets/sprites/hr.png" style="left:13%" alt=""><img src="assets/sprites/bm.png" style="left:22%" alt=""><img src="assets/sprites/tm.png" style="left:31%" alt=""><img src="assets/sprites/ceo.png" style="left:40%" alt="">
+   <img src="assets/sprites/deadline.png" class="boss" style="left:auto;right:4%" alt="">
+  </div>
+ </div>
+</section>
+
+</main>
+
+<div class="nav"><span class="count" id="count">1/11</span><button id="prev" aria-label="Previous slide">◀</button><button id="next" aria-label="Next slide">▶</button></div>
+<div class="track" aria-hidden="true">
+ <div class="carpet"><img class="trackbug" id="tbug" src="assets/sprites/bug.png" alt=""></div>
+ <svg class="bell" id="bell" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="1" width="2" height="2" fill="#8a6d1a"/><rect x="5" y="3" width="6" height="2" fill="#ffd23f"/><rect x="4" y="5" width="8" height="5" fill="#ffd23f"/><rect x="3" y="10" width="10" height="2" fill="#e0a800"/><rect x="5" y="5" width="2" height="4" fill="#fff3a8"/><rect x="7" y="12" width="2" height="2" fill="#8a6d1a"/></svg>
+</div>
+
+<script>
+{
+ const slides=[...document.querySelectorAll('.slide')];
+ const n=slides.length;
+ const bug=document.getElementById('tbug'),bell=document.getElementById('bell'),count=document.getElementById('count');
+ let cur=-1;
+ slides.forEach(s=>{const c=document.createElement('span');c.className='chip';c.textContent='≈ '+s.dataset.t;s.appendChild(c);});
+ const fmt=v=>v.toLocaleString('en-US');
+ function countUp(s){
+  s.querySelectorAll('[data-n]').forEach(el=>{
+   const end=+el.dataset.n;let i=0;const steps=18;
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmt(end);return;}
+   const t=setInterval(()=>{i++;el.textContent=fmt(Math.round(end*i/steps));if(i>=steps)clearInterval(t);},45);
+  });
+ }
+ function go(i,fromHash){
+  i=Math.max(0,Math.min(n-1,i));
+  if(i===cur)return;
+  const fwd=i>cur;
+  slides.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('back',k<i);});
+  cur=i;
+  count.textContent=(i+1)+'/'+n;
+  bug.style.left=(n>1?i/(n-1)*100:0)+'%';
+  bug.style.transform='translateX(-50%)'+(fwd?'':' scaleX(-1)');
+  countUp(slides[i]);
+  if(i===n-1){bell.classList.remove('ring');void bell.offsetWidth;bell.classList.add('ring');}
+  if(!fromHash)history.replaceState(null,'','#s'+(i+1));
+ }
+ document.getElementById('next').onclick=()=>go(cur+1);
+ document.getElementById('prev').onclick=()=>go(cur-1);
+ addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1);}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1);}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(n-1);
+ });
+ let x0=null;
+ addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+ addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>60)go(cur+(dx<0?1:-1));x0=null;});
+ const fromHash=()=>{const m=location.hash.match(/^#s(\d+)$/);return m?+m[1]-1:0;};
+ addEventListener('hashchange',()=>go(fromHash(),true));
+ go(fromHash(),true);
+}
+</script>
+</body>
+</html>
